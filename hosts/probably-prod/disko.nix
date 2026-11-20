@@ -2,8 +2,8 @@
   flake.modules.nixos.probably-prod = {
     imports = [inputs.disko.nixosModules.disko];
 
-    # Test system drive:
-    disko.devices.disk.main = {
+    # FIXME: Test system drive:
+    disko.devices.disk.test = {
       device = "/dev/disk/by-id/nvme-PC_SN740_NVMe_WD_512GB_24271N802008_1";
       type = "disk";
       content.type = "gpt";

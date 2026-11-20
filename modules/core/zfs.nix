@@ -5,8 +5,11 @@
     pkgs,
     ...
   }: let
-    isZfsRoot =
-      config.disko.devices.disk.main.content.partitions.root.content.type == "zfs";
+    # FIXME
+    isZfsRoot = let
+      rootType = disk: config.disko.devices.disk.${disk}.content.partitions.root.content.type or null;
+    in
+      rootType "test" == "zfs" || rootType "main" == "zfs";
 
     latestZfsKernel = let
       zfsModule = config.boot.zfs.package.kernelModuleAttribute;
