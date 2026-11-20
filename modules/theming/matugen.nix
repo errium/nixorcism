@@ -10,10 +10,11 @@
 
     programs.matugen = {
       enable = true;
+      wallpaper = ./wallpaper.jpg;
+
       jsonFormat = "hex";
-      type = "scheme-tonal-spot";
+      type = "scheme-content";
       variant = "dark";
-      # wallpaper = ./wallpaper.png;
     };
 
     programs.matugen.templates =
