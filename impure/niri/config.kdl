@@ -1,0 +1,8 @@
+include "appearance.kdl"
+include "binds.kdl"
+include "input.kdl"
+include "misc.kdl"
+include "rules.kdl"
+
+// Generated from `nixorcism.niri.extraConfig`
+include "extra.kdl"

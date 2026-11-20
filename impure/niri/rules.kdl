@@ -1,0 +1,37 @@
+window-rule {
+    match app-id=r#"^com\.ayugram\.desktop$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id=r#"org\.gnome\.NautilusPreviewer"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"osu!$"#
+    open-fullscreen true
+}
+
+window-rule {
+	match app-id=r#"org\.inkscape\.Inkscape"#
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"^vesktop$"#
+    default-column-width { proportion 0.75; }
+}
+
+window-rule {
+    match app-id=r#"^com\.ayugram\.desktop$"#
+    default-column-width { proportion 0.25; }
+}
+
+layer-rule {
+	match namespace="^noctalia-backdrop"
+	place-within-backdrop true
+}

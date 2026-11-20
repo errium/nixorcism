@@ -3,7 +3,7 @@
     imports = with config.flake.modules.nixos; [
       # modules/desktop/
       display-managers'ly
-      window-managers'sway
+      window-managers'niri
 
       # modules/programs/
       programs'cava
