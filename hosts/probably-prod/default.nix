@@ -23,6 +23,7 @@
 
       # modules/services/
       services'glance
+      services'openssh
       services'udiskie
 
       # modules/shell/

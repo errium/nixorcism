@@ -43,9 +43,6 @@
       # kernel
       boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
-      # openssh
-      services.openssh.enable = true;
-
       # sudo
       nixorcism.preserve.directories = ["/var/db/sudo"];
       security.sudo = {
