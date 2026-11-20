@@ -6,6 +6,7 @@
       window-managers'niri
 
       # modules/programs/
+      programs'ayugram
       programs'cava
       # programs'codex # WARN: Borked (11.10.2026)
       programs'fastfetch
