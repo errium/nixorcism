@@ -31,5 +31,10 @@
         marketplace
       ];
     };
+
+    nixorcism.preserve.user.directories = [
+      ".cache/spotify"
+      ".config/spotify"
+    ];
   };
 }
