@@ -13,6 +13,10 @@
 
   security.rtkit.enable = true;
 
+  nixorcism.preserve.user.directories = [
+    ".local/state/wireplumber"
+  ];
+
   # xkb
   services.xserver = {
     xkb.layout = "us, ru";
