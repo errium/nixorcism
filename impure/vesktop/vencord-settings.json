@@ -53,7 +53,7 @@
             "enabled": true
         },
         "AlwaysAnimate": {
-            "enabled": true
+            "enabled": false
         },
         "AlwaysExpandRoles": {
             "enabled": true
@@ -652,6 +652,9 @@
         },
         "VesktopPatches": {
             "enabled": true
+        },
+        "EditUsers": {
+            "enabled": false
         }
     },
     "uiElements": {
@@ -668,6 +671,7 @@
         "authenticated": false,
         "url": "https://api.vencord.dev/",
         "settingsSync": false,
-        "settingsSyncVersion": 1795434533872
-    }
+        "settingsSyncVersion": 1795958449261
+    },
+    "disableBackgroundOptimization": true
 }
