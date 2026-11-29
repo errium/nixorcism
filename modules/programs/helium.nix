@@ -7,6 +7,7 @@
     nixorcism.preserve.user.directories = [
       ".cache/net.imput.helium"
       ".config/net.imput.helium"
+      ".config/pulse"
     ];
   };
 }
