@@ -198,7 +198,7 @@ entries() {
 			esac
 			[[ $type != d ]] || base+=/
 			[[ $state != PERSISTED ]] || color=$green
-			printf '%s\t%s\t%s\t%s\t%4s\t%-7s\t%s%s%s\t%s%s%s\t%s%s%s\n' \
+			printf '%s\t%s\t%s\t%s\t%4s\t%s%-7s%s\t%s%s%s\t%s%s%s\t%s%s%s\n' \
 				"$path" "$rank" "$group" "$base" "$count" "$color" "$stateLabel" "$reset" \
 				"$color" "$icon" "$reset" "$color" "$base" "$reset" "$dim" "$info" "$reset"
 		done
