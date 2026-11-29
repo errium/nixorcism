@@ -3,8 +3,8 @@ set -euo pipefail
 
 # root dataset that gets rolled back to @blank on boot
 readonly dataset="zroot/root"
-
 readonly cyan=$'\e[36m'
+readonly blue=$'\e[34m'
 readonly red=$'\e[1;31m'
 readonly green=$'\e[1;32m'
 readonly yellow=$'\e[1;33m'
@@ -19,13 +19,23 @@ declare -A unp=()
 declare -A newDirs=()
 declare -A mountSet=()
 declare -a mounts=()
+readonly -a excludedRoots=(/tmp /nix /dev /proc /run /sys /persistent)
+
+isExcludedPath() {
+	local root
+	for root in "${excludedRoots[@]}"; do
+		[[ $1 == "$root" || $1 == "$root/"* ]] && return 0
+	done
+	return 1
+}
 
 # created since @blank, tab-separated: kind, path
 # kinds: d new dir, f unpersisted file, l symlink owned by nix or preservation
 # -F file type, -H tab-separated, -h no \0ooo escaping
 # zfs columns: change, type, path
 listNew() {
-	local diff links targets ownedPaths
+	local diff
+	local links ownedPaths
 
 	diff=$(zfs diff -FHh "$dataset@blank" "$dataset" |
 		awk -F'\t' '$1 == "+" { print $2 "\t" $3 }')
@@ -48,15 +58,30 @@ listNew() {
   ' <(printf '%s\n' "$ownedPaths") <(printf '%s\n' "$diff")
 }
 
-# count per direct child of $1 (stdin: paths)
-countBelow() {
-	awk -v cur="$1" '
-    index($0, cur) == 1 {
-      rest = substr($0, length(cur) + 1)
-      slash = index(rest, "/")
-      if (slash) count[substr(rest, 1, slash - 1)]++
+# count changed files/links under each directory below $1 (stdin: paths)
+countTree() {
+	local root=${1%/}
+	[[ -n $root ]] || root=/
+	awk -v root="$root" '
+    {
+      path = $0
+      if (root == "/") {
+        if (substr(path, 1, 1) != "/") next
+        rel = substr(path, 2)
+        parent = "/"
+      } else {
+        if (substr(path, 1, length(root)) != root || substr(path, length(root) + 1, 1) != "/") next
+        rel = substr(path, length(root) + 2)
+        parent = root
+      }
+      if (rel == "") next
+      parts = split(rel, names, "/")
+      for (i = 1; i < parts; i++) {
+        parent = parent == "/" ? parent names[i] : parent "/" names[i]
+        count[parent]++
+      }
     }
-    END { for (n in count) print n "\t" count[n] }
+    END { for (path in count) print path "\t" count[path] }
   '
 }
 
@@ -69,108 +94,204 @@ hasMount() {
 	return 1
 }
 
-isEmpty() {
-	[[ -z $(find "$1" -mindepth 1 -print -quit) ]]
-}
-
-# one level of $1, dirs first
-# line format: full path (dirs end with /), tab, colored display
+# list the current directory, or recursively search it when a query is present
+# line format: path, state rank, group, name, count, state, icon, colored name, detail
 entries() {
-	local cur=$1 base type link path n o group color info parent
+	local cur=$1 query=${2:-} base fullPath type path countKey n o group color info parent state count current pseudo stateLabel
 	local -A cnt=() own=()
+	local -a fdArgs=()
 
 	while IFS=$'\t' read -r base n; do
 		cnt[$base]=$n
-	done < <(countBelow "$cur" <<<"$files")
+	done < <(countTree "$cur" <<<"$files")
 
 	while IFS=$'\t' read -r base n; do
 		own[$base]=$n
-	done < <(countBelow "$cur" <<<"$owned")
+	done < <(countTree "$cur" <<<"$owned")
 
 	parent=${cur%/}
 	parent=${parent%/*}/
-	[[ $cur == / ]] || printf '%s\t../\n' "$parent"
+	[[ $cur == / ]] || printf '%s\t-1\t0\t../\t%4s\t%s\t%s%s%s\t%s%s%s\t\n' \
+		"$parent" "" 'parent' "$blue" '' "$reset" "$blue" ../ "$reset"
 
-	find "$cur" -mindepth 1 -maxdepth 1 -printf '%f\t%y\t%l\n' |
-		while IFS=$'\t' read -r base type link; do
-			path=$cur$base
-			color= info=
+	current=${cur%/}
+	if [[ -n $query ]]; then
+		isExcludedPath "$current" && return 0
+		fdArgs=(--unrestricted --print0 --absolute-path --full-path --fixed-strings --ignore-case)
+		if [[ -z $current ]]; then
+			for pseudo in "${excludedRoots[@]}"; do fdArgs+=(--exclude "$pseudo/**"); done
+		fi
+		fdArgs+=("$query" "$cur")
+	else
+		fdArgs=(--unrestricted --print0 --absolute-path --max-depth 1 . "$cur")
+	fi
+	{ fd "${fdArgs[@]}" || [[ $? -eq 1 ]]; } |
+		while IFS= read -r -d '' fullPath; do
+			fullPath=${fullPath%/}
+			if [[ -z $current ]] && isExcludedPath "$fullPath"; then continue; fi
+			base=${fullPath#"$cur"}
+			path=$fullPath
+			color= info= state= count=
+			if [[ -L $fullPath ]]; then
+				type=l
+			elif [[ -d $fullPath ]]; then
+				type=d
+			else
+				type=f
+			fi
 
 			case $type in
 			l)
-				group=1 color=$cyan info="-> $link"
+				group=1 color=$cyan state=LINK
 				;;
 			d)
 				group=0
-				n=${cnt[$base]:-0}
-				o=${own[$base]:-0}
-				if [[ -n ${mountSet[$path]:-} ]]; then
-					color=$green
-				elif [[ -n ${newDirs[$path]:-} ]]; then
+				countKey=$path
+				n=${cnt[$countKey]:-0}
+				o=${own[$countKey]:-0}
+				if [[ -n ${mountSet[$countKey]:-} ]]; then
+					color=$green state=MOUNT
+				elif [[ -n ${newDirs[$countKey]:-} ]]; then
 					if ((n > 0)); then
-						if ((o > 0)) || hasMount "$path"; then
-							color=$yellow info="($n)"
+						count=$n
+						if ((o > 0)) || hasMount "$countKey"; then
+							color=$yellow state=MIXED
 						else
-							color=$red info="($n)"
+							color=$red state=UNPERSISTED
 						fi
-					elif ((o > 0)) || hasMount "$path"; then
-						color=$green
+					elif ((o > 0)) || hasMount "$countKey"; then
+						color=$green state=PERSISTED
 					else
-						color=$red info="(empty)"
+						color=$red state=UNPERSISTED
 					fi
 				elif ((n == 0)); then
-					color=$green
+					color=$green state=PERSISTED
 				else
-					color=$yellow info="($n)"
+					count=$n
+					color=$yellow state=CHANGED
 				fi
-				path+=/ base+=/
 				;;
 			*)
 				group=1
-				[[ -z ${unp[$path]:-} ]] || color=$dim
+				if [[ -n ${unp[$path]:-} ]]; then
+					color=$red state=UNPERSISTED
+				else
+					state=PERSISTED
+				fi
 				;;
 			esac
+			if [[ $type == d ]]; then path+=/; fi
 
-			printf '%s\t%s\t%s\t%s\t%s\n' "$group" "$path" "$base" "$color" "$info"
-		done |
-		# C locale: dotfiles first, case-insensitive within the group
-		LC_ALL=C sort -t $'\t' -k1,1n -k3,3f |
-		# buffer everything first, column width depends on the longest name
-		awk -F'\t' -v reset="$reset" '
-      {
-        path[NR] = $2; name[NR] = $3; color[NR] = $4; info[NR] = $5
-        if (length($3) > width) width = length($3)
-      }
-      END {
-        for (i = 1; i <= NR; i++)
-          printf "%s\t%s%-*s%s  %s\n", path[i], color[i], width, name[i], reset, info[i]
-      }
-    '
+			local icon rank
+			case $type in
+			d) icon='' ;;
+			l) icon='' ;;
+			*) icon='' ;;
+			esac
+			case $state in
+			UNPERSISTED) rank=0 stateLabel='new' ;;
+			CHANGED) rank=1 stateLabel='changed' ;;
+			MIXED) rank=1 stateLabel='mixed' ;;
+			PERSISTED) rank=2 stateLabel='saved' ;;
+			MOUNT) rank=2 stateLabel='mount' ;;
+			LINK) rank=2 stateLabel='link' ;;
+			esac
+			[[ $type != d ]] || base+=/
+			[[ $state != PERSISTED ]] || color=$green
+			printf '%s\t%s\t%s\t%s\t%4s\t%-7s\t%s%s%s\t%s%s%s\t%s%s%s\n' \
+				"$path" "$rank" "$group" "$base" "$count" "$color" "$stateLabel" "$reset" \
+				"$color" "$icon" "$reset" "$color" "$base" "$reset" "$dim" "$info" "$reset"
+		done
 }
 
 browse() {
-	local cur=/ pick
+	local cur=/ pick header footer previewWindow tempDir entriesFile alphaFile stateFile searchRaw searchList filesFile ownedFile newDirsFile mountsFile cleanup reloadSearch sortMode query result key selected activeList modeLabel nextMode p
+	local -a resultLines=()
+	tempDir=$(mktemp -d /tmp/pdiff.XXXXXX)
+	entriesFile=$tempDir/entries
+	alphaFile=$tempDir/alphabetical
+	stateFile=$tempDir/state
+	searchRaw=$tempDir/search-raw
+	searchList=$tempDir/search
+	filesFile=$tempDir/files
+	ownedFile=$tempDir/owned
+	newDirsFile=$tempDir/new-dirs
+	mountsFile=$tempDir/mounts
+	printf -v cleanup 'rm -rf -- %q' "$tempDir"
+	trap "$cleanup" EXIT
+	printf '%s\n' "$files" >"$filesFile"
+	printf '%s\n' "$owned" >"$ownedFile"
+	: >"$newDirsFile"
+	for p in "${!newDirs[@]}"; do printf '%s\n' "$p" >>"$newDirsFile"; done
+	printf '%s\n' "${mounts[@]}" >"$mountsFile"
+	export PDIFF_FILES_FILE=$filesFile PDIFF_OWNED_FILE=$ownedFile
+	export PDIFF_NEW_DIRS_FILE=$newDirsFile PDIFF_MOUNTS_FILE=$mountsFile
 
 	# fzf runs the preview through $SHELL, force bash in case the login shell is fish
 	export SHELL=$BASH
 
 	local preview='
-    if [ -d {1} ]; then ls -A --color=always -- {1}
-    elif [ ! -s {1} ]; then echo "(empty)"
+	    if [ -d {1} ]; then ls -A --color=always -- {1}
+    elif [ ! -s {1} ]; then echo "(empty file)"
     elif grep -Iq . {1}; then head -n 60 -- {1}
-    else echo "(binary)"
+    else file -- {1}
     fi'
+	local previewWindow='
+    if [[ ${FZF_COLS:-$COLUMNS} -lt 130 ]]; then
+      echo "change-preview-window(wrap,up)"
+    else
+      echo "change-preview-window(wrap)"
+    fi
+  '
 
 	while true; do
-		pick=$(
-			entries "$cur" |
-				fzf --ansi --no-sort --layout=reverse \
-					--delimiter='\t' --with-nth=2 \
-					--prompt='search > ' \
-					--header="${dim}current path${reset}  ${bold}${cur}${reset}" \
-					--preview="$preview" --preview-window='right:55%:wrap' |
-				cut -f1
-		) || return 0
+		entries "$cur" >"$entriesFile"
+		LC_ALL=C sort -t $'\t' -k3n -k4f "$entriesFile" >"$alphaFile"
+		LC_ALL=C sort -t $'\t' -k2n -k3n -k4f "$entriesFile" >"$stateFile"
+		sortMode=alpha
+		query=
+		while true; do
+			if [[ $sortMode == alpha ]]; then
+				activeList=$alphaFile
+				modeLabel='name'
+				nextMode='state'
+			else
+				activeList=$stateFile
+				modeLabel='state'
+				nextMode='name'
+			fi
+			if [[ -n $query ]]; then
+				entries "$cur" "$query" >"$searchRaw" || true
+				if [[ $sortMode == alpha ]]; then
+					LC_ALL=C sort -t $'\t' -k3n -k4f "$searchRaw" >"$searchList"
+				else
+					LC_ALL=C sort -t $'\t' -k2n -k3n -k4f "$searchRaw" >"$searchList"
+				fi
+				activeList=$searchList
+			fi
+			header="${bold}path:${reset} ${cur}"$'\n'"${bold}sort:${reset} ${modeLabel}"
+			footer="${dim}ctrl-s - switch to ${nextMode} sorting${reset}"
+			printf -v reloadSearch '%q __search %q {q} %q' "$0" "$cur" "$sortMode"
+			result=$(fzf --ansi --no-sort --layout=reverse --scheme=path \
+				--delimiter='\t' --with-nth=5.. --tabstop=2 \
+				--header="$header" --header-first --header-border --header-label='pdiff' \
+				--footer="$footer" --footer-border --footer-label='binds' \
+				--preview="$preview" --preview-window='right:50%:wrap' \
+				--bind="resize,start:transform:$previewWindow" \
+				--bind="change:reload($reloadSearch)" \
+				--print-query --expect=ctrl-s --query="$query" <"$activeList") || return 0
+			mapfile -t resultLines <<<"$result"
+			query=${resultLines[0]:-}
+			key=${resultLines[1]:-}
+			selected=${resultLines[2]:-}
+			if [[ $key == ctrl-s ]]; then
+				[[ $sortMode == alpha ]] && sortMode=state || sortMode=alpha
+				continue
+			fi
+			[[ -n $selected ]] || return 0
+			pick=${selected%%$'\t'*}
+			break
+		done
 
 		if [[ $pick == */ ]]; then
 			cur=$pick
@@ -181,21 +302,46 @@ browse() {
 	done
 }
 
+loadSearchState() {
+	local p
+	files=$(<"$PDIFF_FILES_FILE")
+	owned=$(<"$PDIFF_OWNED_FILE")
+	while IFS= read -r p; do
+		[[ -z $p ]] || unp[$p]=1
+	done <"$PDIFF_FILES_FILE"
+	while IFS= read -r p; do
+		[[ -z $p ]] || newDirs[$p]=1
+	done <"$PDIFF_NEW_DIRS_FILE"
+	mapfile -t mounts <"$PDIFF_MOUNTS_FILE"
+	for p in "${mounts[@]}"; do mountSet[$p]=1; done
+}
+
+searchEntries() {
+	local cur=$1 query=$2 sortMode=$3
+	loadSearchState
+	if [[ $sortMode == state ]]; then
+		entries "$cur" "$query" | LC_ALL=C sort -t $'\t' -k2n -k3n -k4f
+	else
+		entries "$cur" "$query" | LC_ALL=C sort -t $'\t' -k3n -k4f
+	fi
+}
+
 main() {
 	# zfs diff needs root
 	[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
 
-	local diff p m
+	local diff p
 	diff=$(listNew)
 
 	if [[ -z $diff ]]; then
 		echo "nothing unpersisted"
 		return 0
 	fi
+	mapfile -t mounts < <(findmnt -rno TARGET)
+	for p in "${mounts[@]}"; do mountSet[$p]=1; done
 
 	files=$(awk -F'\t' '$1 == "f" { print $2 }' <<<"$diff")
 	owned=$(awk -F'\t' '$1 == "l" { print $2 }' <<<"$diff")
-
 	while IFS= read -r p; do
 		unp[$p]=1
 	done <<<"$files"
@@ -204,12 +350,11 @@ main() {
 		newDirs[$p]=1
 	done < <(awk -F'\t' '$1 == "d" { print $2 }' <<<"$diff")
 
-	mapfile -t mounts < <(findmnt -rno TARGET)
-	for m in "${mounts[@]}"; do
-		mountSet[$m]=1
-	done
-
 	browse
 }
 
-main "$@"
+if [[ ${1:-} == __search ]]; then
+	searchEntries "$2" "$3" "$4"
+else
+	main "$@"
+fi

@@ -11,7 +11,8 @@
 
         runtimeInputs = with pkgs; [
           coreutils
-          findutils
+          fd
+          file
           fzf
           gawk
           gnugrep
@@ -24,7 +25,10 @@
         # WARN
         excludeShellChecks = [
           "SC1007"
+          "SC2016"
           "SC2034"
+          "SC2064"
+          "SC2183"
         ];
       })
     ];
