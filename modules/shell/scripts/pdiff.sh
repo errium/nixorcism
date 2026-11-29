@@ -4,10 +4,13 @@ set -euo pipefail
 # root dataset that gets rolled back to @blank on boot
 readonly dataset="zroot/root"
 readonly cyan=$'\e[36m'
-readonly blue=$'\e[34m'
 readonly red=$'\e[1;31m'
 readonly green=$'\e[1;32m'
 readonly yellow=$'\e[1;33m'
+readonly white=$'\e[37m'
+readonly dimWhite=$'\e[2;37m'
+readonly boldWhite=$'\e[1;37m'
+readonly boldBlue=$'\e[1;34m'
 readonly dim=$'\e[2m'
 readonly bold=$'\e[1m'
 readonly reset=$'\e[0m'
@@ -85,6 +88,30 @@ countTree() {
   '
 }
 
+countChangedFiles() {
+	local root=${1%/}
+	[[ -n $root ]] || root=/
+	awk -v root="$root" '
+    BEGIN {
+      excluded[1] = "/tmp"; excluded[2] = "/nix"; excluded[3] = "/dev"
+      excluded[4] = "/proc"; excluded[5] = "/run"; excluded[6] = "/sys"
+      excluded[7] = "/persistent"
+    }
+    $0 == "" { next }
+    root == "/" {
+      for (i = 1; i <= 7; i++) {
+        if ($0 == excluded[i] || index($0, excluded[i] "/") == 1) next
+      }
+    }
+    root == "/" {
+      if (substr($0, 1, 1) == "/") count++
+      next
+    }
+    substr($0, 1, length(root)) == root && substr($0, length(root) + 1, 1) == "/" { count++ }
+    END { print count + 0 }
+  ' <<<"$files"
+}
+
 # does $1 have a mount below it
 hasMount() {
 	local m
@@ -97,7 +124,7 @@ hasMount() {
 # list the current directory, or recursively search it when a query is present
 # line format: path, state rank, group, name, count, state, icon, colored name, detail
 entries() {
-	local cur=$1 query=${2:-} base fullPath type path countKey n o group color info parent state count current pseudo stateLabel
+	local cur=$1 query=${2:-} base fullPath type path countKey n o group color info parent state count current pseudo
 	local -A cnt=() own=()
 	local -a fdArgs=()
 
@@ -111,8 +138,8 @@ entries() {
 
 	parent=${cur%/}
 	parent=${parent%/*}/
-	[[ $cur == / ]] || printf '%s\t-1\t0\t../\t%4s\t%s\t%s%s%s\t%s%s%s\t\n' \
-		"$parent" "" 'parent' "$blue" '' "$reset" "$blue" ../ "$reset"
+	[[ $cur == / ]] || printf '%s\t-1\t0\t../\t%s\t%s%s%s\t%s%s%s\t\n' \
+		"$parent" "" "$boldBlue" '' "$reset" "$boldBlue" ../ "$reset"
 
 	current=${cur%/}
 	if [[ -n $query ]]; then
@@ -182,30 +209,33 @@ entries() {
 			esac
 			if [[ $type == d ]]; then path+=/; fi
 
-			local icon rank
+			local icon rank stateSymbol
 			case $type in
 			d) icon='' ;;
 			l) icon='' ;;
 			*) icon='' ;;
 			esac
 			case $state in
-			UNPERSISTED) rank=0 stateLabel='new' ;;
-			CHANGED) rank=1 stateLabel='changed' ;;
-			MIXED) rank=1 stateLabel='mixed' ;;
-			PERSISTED) rank=2 stateLabel='saved' ;;
-			MOUNT) rank=2 stateLabel='mount' ;;
-			LINK) rank=2 stateLabel='link' ;;
+			UNPERSISTED)
+				rank=0 stateSymbol='!'
+				if [[ $type == d ]]; then color=$red; else color=$dimWhite; fi
+				;;
+			CHANGED | MIXED) rank=1 stateSymbol='~' color=$yellow ;;
+			PERSISTED | MOUNT)
+				rank=2 stateSymbol='+'
+				if [[ $type == d ]]; then color=$green; else color=$white; fi
+				;;
+			LINK) rank=3 stateSymbol='@' color=$cyan ;;
 			esac
 			[[ $type != d ]] || base+=/
-			[[ $state != PERSISTED ]] || color=$green
-			printf '%s\t%s\t%s\t%s\t%4s\t%s%-7s%s\t%s%s%s\t%s%s%s\t%s%s%s\n' \
-				"$path" "$rank" "$group" "$base" "$count" "$color" "$stateLabel" "$reset" \
+			printf '%s\t%s\t%s\t%s\t%s%s%s\t%s%s%s\t%s%s%s\t%s%s%s\n' \
+				"$path" "$rank" "$group" "$base" "$color" "$stateSymbol" "$reset" \
 				"$color" "$icon" "$reset" "$color" "$base" "$reset" "$dim" "$info" "$reset"
 		done
 }
 
 browse() {
-	local cur=/ pick header footer previewWindow tempDir entriesFile alphaFile stateFile searchRaw searchList filesFile ownedFile newDirsFile mountsFile cleanup reloadSearch sortMode query result key selected activeList modeLabel nextMode p
+	local cur=/ pick header footer previewWindow tempDir entriesFile alphaFile stateFile searchRaw searchList filesFile ownedFile newDirsFile mountsFile cleanup reloadSearch sortMode query result key selected activeList modeLabel nextMode changedFiles p
 	local -a resultLines=()
 	tempDir=$(mktemp -d /tmp/pdiff.XXXXXX)
 	entriesFile=$tempDir/entries
@@ -245,6 +275,7 @@ browse() {
   '
 
 	while true; do
+		changedFiles=$(countChangedFiles "$cur")
 		entries "$cur" >"$entriesFile"
 		LC_ALL=C sort -t $'\t' -k3n -k4f "$entriesFile" >"$alphaFile"
 		LC_ALL=C sort -t $'\t' -k2n -k3n -k4f "$entriesFile" >"$stateFile"
@@ -269,7 +300,7 @@ browse() {
 				fi
 				activeList=$searchList
 			fi
-			header="${bold}path:${reset} ${cur}"$'\n'"${bold}sort:${reset} ${modeLabel}"
+			header="${bold}path:${reset} ${cur}"$'\n'"${bold}changed files:${reset} ${changedFiles}"$'\n'"${bold}sort:${reset} ${modeLabel}"
 			footer="${dim}ctrl-s - switch to ${nextMode} sorting${reset}"
 			printf -v reloadSearch '%q __search %q {q} %q' "$0" "$cur" "$sortMode"
 			result=$(fzf --ansi --no-sort --layout=reverse --scheme=path \
