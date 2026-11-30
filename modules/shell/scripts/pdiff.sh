@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# NOTE: This script (pdiff.sh) was ENTIRELY vibecoded,
+# NOTE: This script (pdiff.sh) was ~almost~ ENTIRELY vibecoded,
 # because I didn't want to write it all myself.
 # Keep that in mind when reading, referencing or porting it.
 
@@ -10,6 +10,7 @@ set -euo pipefail
 # ┗━╸┗━┛╹ ╹╹  ╹┗━┛
 # Root dataset that gets rolled back to @blank on boot.
 readonly DATASET="zroot/root"
+readonly PERSIST_DATASET="${DATASET%/*}/persistent"
 
 # Pseudo filesystems and datasets that live outside of the rollback, never interesting.
 readonly -a EXCLUDED_ROOTS=(/dev /nix /persistent /proc /run /sys /tmp)
@@ -130,10 +131,11 @@ resolve_owned() {
 # Index line: path, flags, unpersisted files below, owned links below.
 # Flags: N new dir, F unpersisted file, M mountpoint, B mount somewhere below.
 build_index() {
-	findmnt -lno TARGET >"$MOUNTS_FILE"
+	findmnt -rn -o TARGET,SOURCE | awk '{ print $1 "\t" $2 }' >"$MOUNTS_FILE"
 
 	awk -F'\t' \
 		-v excluded="${EXCLUDED_ROOTS[*]}" \
+		-v persist_dataset="$PERSIST_DATASET" \
 		-v owned_file="$OWNED_FILE" \
 		-v mounts_file="$MOUNTS_FILE" '
 		BEGIN { ex_n = split(excluded, ex, " ") }
@@ -159,8 +161,12 @@ build_index() {
 		FILENAME == owned_file { owned[$0]; next }
 
 		FILENAME == mounts_file {
-			mount[$0]
-			if ($0 != "/") climb($0, below)
+			target = $1
+			source = substr($0, length(target) + 2)
+			mount[target]
+			if (source == persist_dataset || index(source, persist_dataset "[") == 1)
+				persistent_mount[target]
+			if (target != "/") climb(target, below)
 			next
 		}
 
@@ -170,8 +176,10 @@ build_index() {
 			if (is_excluded(path)) next
 			if (type == "/") { newdir[path]; next }
 			if (path in owned) { climb(path, owned_cnt); next }
-			unpersisted[path]
-			climb(path, file_cnt)
+			if (!(path in persistent_mount)) {
+				unpersisted[path]
+				climb(path, file_cnt)
+			}
 		}
 
 		END {
