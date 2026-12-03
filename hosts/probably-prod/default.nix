@@ -33,9 +33,6 @@
       # modules/system/
       system'bluetooth
       system'hardening
-
-      # modules/theming/
-      theming
     ];
   };
 }

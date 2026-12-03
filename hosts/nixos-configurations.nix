@@ -14,7 +14,7 @@
           ]
           ++ (with config.flake.modules.nixos; [
             core
-            theming'options
+            theming
           ]);
       };
   in {

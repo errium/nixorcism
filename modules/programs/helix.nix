@@ -35,8 +35,7 @@
     hj.xdg.config.files = {
       "helix/config.toml".source = config.impureDir + "/helix/config.toml";
       "helix/languages.toml".source = config.impureDir + "/helix/languages.toml";
+      "helix/themes/matugen.toml".source = "${config.programs.matugen.theme.files}/helix.toml";
     };
-
-    nixorcism.theming.templates."helix.toml" = ".config/helix/themes/matugen.toml";
   };
 }

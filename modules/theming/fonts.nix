@@ -1,68 +1,57 @@
 {
   flake.modules.nixos.theming = {
-    config,
     lib,
     pkgs,
     ...
   }: let
+    inherit (lib) attrValues catAttrs mapAttrs unique;
+
+    active = fontSets.iosevka-slab;
+
     fontSets = {
-      go = {
-        sansSerif.name = "DejaVu Sans";
-        sansSerif.package = pkgs.dejavu_fonts;
-        serif.name = "DejaVu Serif";
-        serif.package = pkgs.dejavu_fonts;
-        monospace.name = "GoMono Nerd Font";
-        monospace.package = pkgs.nerd-fonts.go-mono;
-        emoji.name = "Noto Color Emoji";
-        emoji.package = pkgs.noto-fonts-color-emoji;
+      ibm = {
+        sansSerif = font "IBM Plex Sans" pkgs.ibm-plex;
+        serif = font "IBM Plex Serif" pkgs.ibm-plex;
+        monospace = font "Lilex Nerd Font" pkgs.nerd-fonts.lilex;
+        emoji = notoEmoji;
       };
 
-      ibm = {
-        sansSerif.name = "IBM Plex Sans";
-        sansSerif.package = pkgs.ibm-plex;
-        serif.name = "IBM Plex Serif";
-        serif.package = pkgs.ibm-plex;
-        monospace.name = "Lilex Nerd Font";
-        monospace.package = pkgs.nerd-fonts.lilex;
-        emoji.name = "Noto Color Emoji";
-        emoji.package = pkgs.noto-fonts-color-emoji;
+      iosevka = {
+        sansSerif = font "PT Sans" pkgs.paratype-pt-sans;
+        serif = font "PT Serif" pkgs.paratype-pt-serif;
+        monospace = font "IosevkaTerm Nerd Font" pkgs.nerd-fonts.iosevka-term;
+        emoji = notoEmoji;
+      };
+
+      iosevka-slab = {
+        sansSerif = font "PT Sans" pkgs.paratype-pt-sans;
+        serif = font "PT Serif" pkgs.paratype-pt-serif;
+        monospace = font "IosevkaTermSlab Nerd Font" pkgs.nerd-fonts.iosevka-term-slab;
+        emoji = notoEmoji;
       };
 
       jetbrains = {
-        sansSerif.name = "Inter";
-        sansSerif.package = pkgs.inter;
-        serif.name = "Inter";
-        serif.package = pkgs.inter;
-        monospace.name = "JetBrainsMono Nerd Font";
-        monospace.package = pkgs.nerd-fonts.jetbrains-mono;
-        emoji.name = "Noto Color Emoji";
-        emoji.package = pkgs.noto-fonts-color-emoji;
+        sansSerif = font "Inter" pkgs.inter;
+        serif = font "Inter" pkgs.inter;
+        monospace = font "JetBrainsMono Nerd Font" pkgs.nerd-fonts.jetbrains-mono;
+        emoji = notoEmoji;
       };
 
       source = {
-        sansSerif.name = "Source Sans 3";
-        sansSerif.package = pkgs.source-sans;
-        serif.name = "Source Serif 4";
-        serif.package = pkgs.source-serif;
-        monospace.name = "SauceCodePro Nerd Font";
-        monospace.package = pkgs.nerd-fonts.sauce-code-pro;
-        emoji.name = "Noto Color Emoji";
-        emoji.package = pkgs.noto-fonts-color-emoji;
+        sansSerif = font "Source Sans 3" pkgs.source-sans;
+        serif = font "Source Serif 4" pkgs.source-serif;
+        monospace = font "SauceCodePro Nerd Font" pkgs.nerd-fonts.sauce-code-pro;
+        emoji = notoEmoji;
       };
     };
+
+    # Misc
+    font = name: package: {inherit name package;};
+    notoEmoji = font "Noto Color Emoji" pkgs.noto-fonts-color-emoji;
   in {
-    nixorcism.theming.fonts =
-      fontSets.jetbrains
-      |> lib.mapAttrs (_: lib.mapAttrs (_: lib.mkDefault));
-
-    fonts.packages =
-      config.nixorcism.theming.fonts
-      |> lib.attrValues
-      |> map (font: font.package)
-      |> lib.filter (package: package != null);
-
-    fonts.fontconfig.defaultFonts =
-      config.nixorcism.theming.fonts
-      |> lib.mapAttrs (_: font: [font.name]);
+    fonts = {
+      packages = active |> attrValues |> catAttrs "package" |> unique;
+      fontconfig.defaultFonts = active |> mapAttrs (_: slot: [slot.name]);
+    };
   };
 }

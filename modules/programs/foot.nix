@@ -6,14 +6,10 @@
       settings = {
         main = {
           dpi-aware = "no";
-          font = "${config.nixorcism.theming.fonts.monospace.name}:size=12";
+          font = "monospace:size=12";
           include = "~/.config/foot/matugen.ini";
           initial-color-theme = "dark";
           pad = "4x4 center-when-maximized-and-fullscreen";
-        };
-
-        mouse = {
-          hide-when-typing = "yes";
         };
 
         cursor = {
@@ -21,9 +17,11 @@
           blink-rate = 1000;
           style = "beam";
         };
+
+        mouse.hide-when-typing = "yes";
       };
     };
 
-    nixorcism.theming.templates."foot.ini" = ".config/foot/matugen.ini";
+    hj.xdg.config.files."foot/matugen.ini".source = "${config.programs.matugen.theme.files}/foot.ini";
   };
 }

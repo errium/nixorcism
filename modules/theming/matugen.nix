@@ -1,33 +1,16 @@
 {inputs, ...}: {
-  flake.modules.nixos.theming = {
-    config,
-    lib,
-    ...
-  }: let
-    inherit (config.nixorcism.theming) templates;
-  in {
+  flake.modules.nixos.theming = {pkgs, ...}: {
     imports = [inputs.matugen.nixosModules.default];
 
     programs.matugen = {
       enable = true;
-      wallpaper = ./wallpaper.jpg;
+      package = pkgs.matugen; # to avoid compiling
+
+      wallpaper = ./wallpaper.png;
 
       jsonFormat = "hex";
       type = "scheme-content";
       variant = "dark";
     };
-
-    programs.matugen.templates =
-      templates
-      |> lib.mapAttrs (name: _: ./templates + "/${name}")
-      |> lib.mapAttrs (name: input_path: {
-        inherit input_path;
-        output_path = ["~/${name}"];
-      });
-
-    hj.files =
-      templates
-      |> lib.mapAttrs' (name: target: lib.nameValuePair target "${config.programs.matugen.theme.files}/${name}")
-      |> lib.mapAttrs (_: source: {inherit source;});
   };
 }
