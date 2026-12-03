@@ -8,8 +8,6 @@
 
     environment.variables.NIXPKGS_ALLOW_UNFREE = 1;
 
-    nix.channel.enable = false;
-
     nix.settings = {
       auto-optimise-store = true;
       experimental-features = ["flakes" "nix-command" "pipe-operators"];
