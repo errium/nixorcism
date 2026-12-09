@@ -98,7 +98,9 @@
             "enabled": false
         },
         "CallTimer": {
-            "enabled": true
+            "enabled": true,
+            "showInHoverCard": true,
+            "format": "stopwatch"
         },
         "CharacterCounter": {
             "enabled": false
@@ -411,7 +413,7 @@
             "enabled": false
         },
         "QuickReply": {
-            "enabled": false
+            "enabled": true
         },
         "ReactErrorDecoder": {
             "enabled": false
@@ -671,7 +673,7 @@
         "authenticated": false,
         "url": "https://api.vencord.dev/",
         "settingsSync": false,
-        "settingsSyncVersion": 1795958449261
+        "settingsSyncVersion": 1796750160593
     },
     "disableBackgroundOptimization": true
 }
