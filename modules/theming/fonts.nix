@@ -37,6 +37,13 @@
         emoji = notoEmoji;
       };
 
+      roboto = {
+        sansSerif = font "Roboto" pkgs.roboto;
+        serif = font "Roboto Serif" pkgs.roboto-serif;
+        monospace = font "RobotoMono Nerd Font" pkgs.nerd-fonts.roboto-mono;
+        emoji = notoEmoji;
+      };
+
       source = {
         sansSerif = font "Source Sans 3" pkgs.source-sans;
         serif = font "Source Serif 4" pkgs.source-serif;
