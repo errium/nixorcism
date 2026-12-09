@@ -13,6 +13,7 @@
       programs'git
       programs'helium
       programs'helix
+      programs'nautilus
       programs'nix-utils
       programs'opencode
       programs'openrgb
