@@ -7,7 +7,7 @@
         main = {
           dpi-aware = "no";
           font = "monospace:size=12";
-          include = "~/.config/foot/matugen.ini";
+          include = "~/.config/foot/wallust.ini";
           initial-color-theme = "dark";
           pad = "4x4 center-when-maximized-and-fullscreen";
         };
@@ -22,6 +22,6 @@
       };
     };
 
-    hj.xdg.config.files."foot/matugen.ini".source = "${config.programs.matugen.theme.files}/foot.ini";
+    hj.xdg.config.files."foot/wallust.ini".source = "${config.system.build.themeFiles}/foot.ini";
   };
 }
