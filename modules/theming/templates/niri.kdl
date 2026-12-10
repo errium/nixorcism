@@ -1,0 +1,28 @@
+layout {
+    border {
+        active-color   "{{color4}}" // blue
+        inactive-color "{{color0}}" // black
+        urgent-color   "{{color1}}" // red
+    }
+
+    focus-ring {
+        active-color   "{{color4}}"
+        inactive-color "{{color0}}"
+        urgent-color   "{{color1}}"
+    }
+
+    tab-indicator {
+        active-color   "{{color4}}"
+        inactive-color "{{color0}}"
+        urgent-color   "{{color1}}"
+    }
+
+    shadow {
+        color          "{{color0 | darken(0.3)}}"
+        inactive-color "{{color0 | darken(0.3)}}"
+    }
+
+    insert-hint { color "{{foreground}}50"; }
+}
+
+overview { backdrop-color "{{background}}"; }

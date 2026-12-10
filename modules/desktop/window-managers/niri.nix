@@ -33,6 +33,7 @@ in {
         "niri/input.kdl".source = config.impureDir + "/niri/input.kdl";
         "niri/misc.kdl".source = config.impureDir + "/niri/misc.kdl";
         "niri/rules.kdl".source = config.impureDir + "/niri/rules.kdl";
+        "niri/wallust.kdl".source = "${config.system.build.themeFiles}/niri.kdl";
         "niri/extra.kdl".text = config.nixorcism.niri.extraConfig;
       };
 

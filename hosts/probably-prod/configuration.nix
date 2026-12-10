@@ -10,6 +10,7 @@
     nixorcism = {
       bootloader = "limine";
       preservation.enable = true;
+
       niri.extraConfig = ''
         output "BOE 0x0B38 0x00000003" {
             mode      "2560x1600@165.002"
@@ -17,6 +18,13 @@
             transform "normal"
         }
       '';
+
+      theming = {
+        mode = "dynamic";
+        dynamic = {
+          extraConfig.threshold = 15;
+        };
+      };
     };
   };
 }

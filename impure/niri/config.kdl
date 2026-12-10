@@ -4,5 +4,8 @@ include "input.kdl"
 include "misc.kdl"
 include "rules.kdl"
 
+// Colors from wallust
+include "wallust.kdl"
+
 // Generated from `nixorcism.niri.extraConfig`
 include "extra.kdl"
