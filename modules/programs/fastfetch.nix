@@ -1,6 +1,9 @@
 {
   flake.modules.nixos.programs'fastfetch = {
-    nixorcism.shellAliases.ff = "fastfetch";
+    nixorcism = {
+      shellAliases.ff = "fastfetch";
+      preserve.user.directories = [".cache/fastfetch"];
+    };
 
     hj.rum.programs.fastfetch = {
       enable = true;
