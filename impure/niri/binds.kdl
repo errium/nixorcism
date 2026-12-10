@@ -4,9 +4,9 @@ binds {
 	Mod+Q       cooldown-ms=100 { close-window; }
     Mod+Shift+M                 { quit; }
 
-    Mod+E     { spawn "nautilus"; }
-    Mod+T     { spawn "foot"; }
+    Mod+T { spawn    "foot"; }
 
+    Mod+E       { spawn-sh "nautilus -w"; }
     Mod+Space   { spawn-sh "noctalia msg panel-toggle launcher"; }
     Mod+Shift+C { spawn-sh "pkill noctalia ; noctalia --daemon"; }
     Mod+Shift+L { spawn-sh "noctalia msg panel-toggle session"; }

@@ -1,9 +1,12 @@
 layout {
-	gaps                  16
+    always-center-single-column
+
+	gaps                  10
 	background-color      "transparent"    
 	center-focused-column "never"
 
-    always-center-single-column
+    focus-ring  { off; }
+    insert-hint { on; }
 
     default-column-width { proportion 0.5; }
 
@@ -21,60 +24,40 @@ layout {
 
 	border {
 		on
-        width          3
-        active-color   "#ffc87f"
-        inactive-color "#505050"
-        urgent-color   "#9b0000"
+        width 2
     }
 
-    focus-ring { off; }
-
     shadow {
-    	on
+    	// on
         draw-behind-window true
 
-        color    "#aaaaaa"
-        offset   x=8 y=8
+        offset   x=0 y=0
         softness 0
-        spread   0
+        spread   4
     }
     
 	tab-indicator {
         on
         place-within-column
         
-        corner-radius     0
-        gap               0
-        gaps-between-tabs 0
+        corner-radius     2
+        gap               4
+        gaps-between-tabs 4
         length            total-proportion=1.0
-        position          "left"
-        width             10
-
-        active-color   "red"
-        inactive-color "gray"
-        urgent-color   "blue"
-
-    }
-
-    insert-hint {
-        on
-        color "#ffc87f80"
+        position          "top"
+        width             14
     }
 
     struts {
-        left   16
-        right  16
-        top    16
-        bottom 16
+        left   18
+        right  18
+        top    18
+        bottom 18
     }
 }
 
-animations {
-	// off
-}
-
 window-rule {
-    geometry-corner-radius 3
+    geometry-corner-radius 2
     clip-to-geometry true
 }
 
