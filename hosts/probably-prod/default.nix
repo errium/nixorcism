@@ -18,7 +18,6 @@
       programs'opencode
       programs'openrgb
       programs'shell-utils
-      programs'sonora
       programs'spicetify
       programs'vesktop
 
