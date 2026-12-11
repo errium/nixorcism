@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "base": "Wallust",
+
+  "dark": {
+    "primary":      "{{foreground}}",
+    "on_primary":   "{{background}}",
+
+    "secondary":    "{{foreground | darken(0.2)}}",
+    "on_secondary": "{{background}}",
+
+    "tertiary":     "{{foreground | darken(0.4)}}",
+    "on_tertiary":  "{{background}}",
+
+    "error":        "{{color1}}",
+    "on_error":     "{{background}}",
+
+    "surface":            "{{background}}",
+    "on_surface":         "{{foreground}}",
+    "on_surface_variant": "{{foreground | darken(0.2)}}",
+
+    "surface_container":  "{{background | lighten(0.1)}}",
+    "outline_variant":    "{{background | lighten(0.3)}}",
+    "shadow":             "{{background | darken(0.5)}}",
+
+    "hover":    "{{background | lighten(0.2)}}",
+    "on_hover": "{{foreground}}",
+
+    "terminal": {
+      "background":   "{{background}}",
+      "foreground":   "{{foreground}}",
+      "cursor":       "{{cursor}}",
+      "cursor_text":  "{{background}}",
+      "selection_bg": "{{foreground}}",
+      "selection_fg": "{{background}}",
+
+      "normal": {
+        "black":   "{{color0}}",
+        "red":     "{{color1}}",
+        "green":   "{{color2}}",
+        "yellow":  "{{color3}}",
+        "blue":    "{{color4}}",
+        "magenta": "{{color5}}",
+        "cyan":    "{{color6}}",
+        "white":   "{{color7}}"
+      },
+
+      "bright": {
+        "black":   "{{color8}}",
+        "red":     "{{color9}}",
+        "green":   "{{color10}}",
+        "yellow":  "{{color11}}",
+        "blue":    "{{color12}}",
+        "magenta": "{{color13}}",
+        "cyan":    "{{color14}}",
+        "white":   "{{color15}}"
+      }
+    }
+  }
+}
