@@ -1,3 +1,7 @@
 *.fd
 *.qcow2
 result
+
+# TODO: Remove these entries later once the project notes are no longer needed.
+AGENTS.md
+NOTES.md
