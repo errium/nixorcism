@@ -1,0 +1,43 @@
+{
+  flake.modules.nixos.core = {
+    config,
+    lib,
+    ...
+  }: let
+    inherit (config.nixorcism) bootloader;
+  in {
+    # NOTE: No default here on purpose.
+    options.nixorcism.bootloader = lib.mkOption {
+      type = lib.types.enum ["grub" "limine" "systemd-boot"];
+      description = "Bootloader to use. Set explicitly per host.";
+    };
+
+    config = {
+      # Common
+      boot.loader = {
+        timeout = 1;
+        efi.canTouchEfiVariables = true;
+        efi.efiSysMountPoint = "/boot";
+      };
+
+      # Loader specific
+      boot.loader.grub = lib.mkIf (bootloader == "grub") {
+        enable = true;
+        device = "nodev";
+        efiSupport = true;
+        useOSProber = true;
+      };
+
+      boot.loader.limine = lib.mkIf (bootloader == "limine") {
+        enable = true;
+        efiSupport = true;
+        maxGenerations = 50;
+        style.wallpapers = [];
+      };
+
+      boot.loader.systemd-boot = lib.mkIf (bootloader == "systemd-boot") {
+        enable = true;
+      };
+    };
+  };
+}
