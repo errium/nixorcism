@@ -1,7 +1,10 @@
 # TODO: Figure out username thing.
-{
+{inputs, ...}: {
   flake.modules.nixos.core = {lib, ...}: {
-    imports = [(lib.mkAliasOptionModule ["hm"] ["home-manager" "users" "errium"])];
+    imports = [
+      inputs.home-manager.nixosModules.home-manager
+      (lib.mkAliasOptionModule ["hm"] ["home-manager" "users" "errium"])
+    ];
 
     home-manager = {
       backupFileExtension = "bak";
