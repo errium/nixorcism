@@ -15,7 +15,6 @@
       imports = with inputs;
         [flake-parts.flakeModules.modules]
         ++ (mkImport ./hosts)
-        ++ (mkImport ./lib)
         ++ (mkImport ./modules);
     };
 
