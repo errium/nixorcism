@@ -1,5 +1,5 @@
 {
-  # ZRAM rules, I want it on all my machines.
+  # ZRAM rules!! I want it on all my machines.
   flake.modules.nixos.core'extras = {
     zramSwap = {
       enable = true;
