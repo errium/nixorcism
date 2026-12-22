@@ -14,7 +14,7 @@
     };
 
     nix.gc = {
-      automatic = !config.programs.nh.clean.enable; # TODO: Revisit
+      automatic = !config.hm.programs.nh.clean.enable;
       dates = "daily";
       options = "--delete-older-than 2d";
     };
