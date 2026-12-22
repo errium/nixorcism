@@ -79,6 +79,7 @@
         (pkgs.writeShellApplication {
           name = "pdiff";
 
+          # TODO: Revisit this list
           runtimeInputs = with pkgs; [
             coreutils
             file
