@@ -1,9 +1,14 @@
-# TODO: Figure out username thing.
 {inputs, ...}: {
-  flake.modules.nixos.core = {lib, ...}: {
+  flake.modules.nixos.core = {
+    config,
+    lib,
+    ...
+  }: let
+    inherit (config.nixorcism) username;
+  in {
     imports = [
       inputs.home-manager.nixosModules.home-manager
-      (lib.mkAliasOptionModule ["hm"] ["home-manager" "users" "errium"])
+      (lib.mkAliasOptionModule ["hm"] ["home-manager" "users" username])
     ];
 
     home-manager = {
@@ -13,8 +18,8 @@
     };
 
     hm.home = {
-      username = "errium";
-      homeDirectory = "/home/errium";
+      username = username;
+      homeDirectory = "/home/${username}";
       stateVersion = "25.11";
     };
   };
