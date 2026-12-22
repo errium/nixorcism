@@ -1,4 +1,3 @@
-# TODO: Rewrite
 {
   flake.modules.nixos.core'extras = {
     config,
@@ -30,6 +29,13 @@
         cc = "cd ~/.config";
         cf = "cd ${confDir}";
         rmf = "rm -rf";
+      };
+
+      # Integrations
+      hm.home.shell = {
+        enableShellIntegration = true;
+        # Keep fallback Bash minimal.
+        enableBashIntegration = false;
       };
     };
   };
