@@ -5,8 +5,8 @@
     ...
   }: let
     # Utils
-    inherit (lib) mkEnableOption mkIf mkOption types;
-    cfg = config.nixorcism;
+    inherit (config.nixorcism) preservation preserve username;
+    inherit (lib) mkDefault mkEnableOption mkIf mkOption types;
 
     mkPreserveOption = mkOption {
       type = types.listOf (types.either types.str types.attrs);
@@ -37,7 +37,7 @@
       };
     };
 
-    config = mkIf cfg.preservation.enable {
+    config = mkIf preservation.enable {
       preservation.enable = true;
 
       # Defaults
@@ -67,13 +67,14 @@
         ];
       };
 
-      preservation.preserveAt.${cfg.preservation.path} = {
+      preservation.preserveAt.${preservation.path} = {
         commonMountOptions = ["x-gdu.hide" "x-gvfs-hide"];
-        inherit (cfg.preserve) directories files;
-        users.${cfg.username} = {inherit (cfg.preserve.user) directories files;};
+        inherit (preserve) directories files;
+        users.${username} = {inherit (preserve.user) directories files;};
       };
 
       # Misc
+      fileSystems."/persistent".neededForBoot = mkDefault true;
       systemd.suppressedSystemUnits = ["systemd-machine-id-commit.service"];
     };
   };
