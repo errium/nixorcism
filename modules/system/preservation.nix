@@ -2,6 +2,7 @@
   flake.modules.nixos.core'extras = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     # Utils
@@ -72,6 +73,26 @@
         inherit (preserve) directories files;
         users.${username} = {inherit (preserve.user) directories files;};
       };
+
+      # pdiff
+      environment.systemPackages = [
+        (pkgs.writeShellApplication {
+          name = "pdiff";
+
+          runtimeInputs = with pkgs; [
+            coreutils
+            file
+            findutils
+            fzf
+            gawk
+            gnugrep
+            util-linux
+            zfs
+          ];
+
+          text = builtins.readFile ../../scripts/pdiff.sh;
+        })
+      ];
 
       # Misc
       fileSystems."/persistent".neededForBoot = mkDefault true;
