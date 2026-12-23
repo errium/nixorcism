@@ -2,23 +2,17 @@
   flake.modules.nixos.core = {
     networking = {
       firewall.enable = true;
+      nftables.enable = true; # Firewall backend
+
       networkmanager = {
         enable = true;
         dns = "systemd-resolved";
       };
     };
 
-    # TODO: Move to the hardening module(?)
-    services.resolved = {
-      enable = true;
-      settings.Resolve = {
-        DNS = "9.9.9.9#dns.quad9.net";
-        FallbackDNS = "1.1.1.1#cloudflare-dns.com 8.8.8.8#dns.google";
-        DNSOverTLS = "true";
-        DNSSEC = "true";
-        Domains = "~.";
-      };
-    };
+    # NM hands its DNS to resolved, so it has to exist on every host.
+    # Upstreams, DoT and DNSSEC are policy, see system'hardening.
+    services.resolved.enable = true;
 
     nixorcism.preserve.directories = ["/etc/NetworkManager/system-connections"];
   };
