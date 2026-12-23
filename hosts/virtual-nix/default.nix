@@ -1,8 +1,8 @@
 {config, ...}: {
   flake.modules.nixos.virtual-nix = {
     imports = with config.flake.modules.nixos; [
-      display-managers'noctalia-greeter
-      window-managers'niri
+      desktop-environments'xfce
+      display-managers'ly
 
       programs'fastfetch
       programs'git
