@@ -53,12 +53,6 @@
     # fzf
     hm.programs.fzf.enable = true;
 
-    # mcfly
-    hm.programs.mcfly = {
-      enable = true;
-      fzf.enable = true;
-    };
-
     # zoxide
     hm.programs.zoxide = {
       enable = true;
