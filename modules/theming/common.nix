@@ -1,0 +1,16 @@
+{
+  flake.modules.nixos.theming = {pkgs, ...}: {
+    hm.gtk = {
+      iconTheme.name = "Adwaita";
+      iconTheme.package = pkgs.adwaita-icon-theme;
+    };
+
+    hm.home.pointerCursor = {
+      name = "phinger-cursors-dark";
+      package = pkgs.phinger-cursors;
+      size = 22;
+      gtk.enable = true;
+      x11.enable = true;
+    };
+  };
+}
