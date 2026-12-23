@@ -5,17 +5,17 @@
     pkgs,
     ...
   }: let
-    inherit (config.nixorcism) escalation;
+    inherit (config.nixorcism) elevation;
   in {
-    options.nixorcism.escalation = lib.mkOption {
+    options.nixorcism.elevation = lib.mkOption {
       type = lib.types.enum ["run0" "sudo"];
       default = "sudo";
-      description = "Privilege escalation tool.";
+      description = "Privilege elevation tool.";
     };
 
     config = lib.mkMerge [
       # run0
-      (lib.mkIf (escalation == "run0") {
+      (lib.mkIf (elevation == "run0") {
         security.run0 = {
           enable = true;
           persistentAuth.enable = true;
@@ -37,7 +37,7 @@
       })
 
       # sudo
-      (lib.mkIf (escalation == "sudo") {
+      (lib.mkIf (elevation == "sudo") {
         security.sudo = {
           enable = true;
           extraConfig = ''
