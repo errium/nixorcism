@@ -2,12 +2,24 @@
   flake.modules.nixos.core'extras = {
     config,
     lib,
+    pkgs,
     ...
   }: {
     options.nixorcism.graphical =
       lib.mkEnableOption "stuff for graphical session";
 
     config = lib.mkIf config.nixorcism.graphical {
+      # Fonts
+      fonts.packages = with pkgs; [
+        corefonts
+        dejavu_fonts
+        noto-fonts
+        noto-fonts-cjk-sans
+        noto-fonts-color-emoji
+        unifont
+        nerd-fonts.symbols-only
+      ];
+
       # Sound
       services.pipewire = {
         enable = true;
