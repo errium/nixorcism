@@ -1,0 +1,44 @@
+// Hide sensitive windows from screen capture
+window-rule {
+    match app-id=r#"^com\.ayugram\.desktop$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    block-out-from "screen-capture"
+}
+
+// Floating windows
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id=r#"org\.gnome\.NautilusPreviewer"#
+    open-floating true
+}
+
+// Fullscreen windows
+window-rule {
+    match app-id=r#"osu!$"#
+    open-fullscreen true
+}
+
+// Default column widths
+window-rule {
+    match app-id=r#"^helium$"#
+    match app-id=r#"^spotify$"#
+    match title="on QEMU/KVM"
+    default-column-width { proportion 1.0; }
+}
+
+window-rule {
+    match app-id=r#"^vesktop$"#
+    default-column-width { proportion 0.75; }
+}
+
+window-rule {
+    match app-id=r#"^com\.ayugram\.desktop$"#
+    default-column-width { proportion 0.25; }
+}
+
+// Noctalia
+layer-rule {
+    match namespace=r#"^noctalia-backdrop"#
+    place-within-backdrop true
+}

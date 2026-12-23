@@ -1,0 +1,23 @@
+spawn-sh-at-startup "foot --server"
+spawn-sh-at-startup "noctalia"
+
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
+screenshot-path "~/Pictures/Screenshots/%d-%m %H:%M.png"
+
+gestures {
+    hot-corners { off; }
+}
+
+environment {
+	NIXOS_OZONE_WL  "1"
+	QT_QPA_PLATFORM "wayland"
+}

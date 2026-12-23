@@ -1,0 +1,29 @@
+input {
+    keyboard {
+        repeat-delay 300
+        repeat-rate  35
+        track-layout "global"
+        xkb {
+            layout  "us,ru"
+            options "grp:alt_shift_toggle"
+        }
+    }
+
+    mouse {
+        accel-profile "flat"
+        accel-speed   0.2
+    }
+
+    touchpad {
+        dwt
+        tap
+        natural-scroll
+        drag true
+        drag-lock
+        click-method  "clickfinger"
+        scroll-method "two-finger"
+    }
+    
+	// Misc
+    focus-follows-mouse max-scroll-amount="30%"
+}
