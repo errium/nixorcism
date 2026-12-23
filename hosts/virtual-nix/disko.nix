@@ -1,5 +1,5 @@
-{inputs, ...}: {
-  flake.modules.nixos.virtual-nix = {
+{
+  flake.modules.nixos.virtual-nix = {inputs, ...}: {
     imports = [inputs.disko.nixosModules.disko];
 
     # NOTE: VM specific (& very important). It won't work without this.

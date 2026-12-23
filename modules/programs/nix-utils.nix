@@ -1,6 +1,7 @@
-{inputs, ...}: {
+{
   flake.modules.nixos.programs'nix-utils = {
     config,
+    inputs,
     pkgs,
     ...
   }: let

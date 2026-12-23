@@ -1,6 +1,7 @@
-{inputs, ...}: {
+{
   flake.modules.nixos.core'extras = {
     config,
+    inputs,
     lib,
     pkgs,
     ...
@@ -16,6 +17,7 @@
   in {
     imports = [inputs.preservation.nixosModules.preservation];
 
+    # TODO: Rename options (??)
     options.nixorcism = {
       preservation = {
         enable = mkEnableOption "preservation";
