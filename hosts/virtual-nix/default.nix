@@ -5,10 +5,14 @@
       programs'codex
       programs'fastfetch
       programs'git
+      programs'helium
+      programs'helium
       programs'helix
       programs'nix-utils
       programs'opencode
       programs'shell-utils
+      programs'spotify
+      programs'vesktop
     ];
   };
 }
