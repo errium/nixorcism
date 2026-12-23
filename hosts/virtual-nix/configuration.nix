@@ -4,6 +4,7 @@
 
     nixorcism = {
       bootloader = "limine";
+      escalation = "run0";
       preservation.enable = true;
     };
 
