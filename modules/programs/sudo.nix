@@ -11,5 +11,13 @@
     };
 
     nixorcism.preserve.directories = ["/var/db/sudo"];
+
+    # === Shhh, that's a secret 🤫 ===
+    # security.run0 = {
+    #   enable = true;
+    #   sudo-shim.enable = true;
+    #   persistentAuth.enable = true;
+    # };
+    # security.polkit.settings.Polkitd.ExpirationSeconds = "900";
   };
 }
