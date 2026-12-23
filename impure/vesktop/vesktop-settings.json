@@ -21,7 +21,7 @@
     "splashPixelated": false,
     "webRTCIPHandlingPolicy": "default",
     "appBadge": true,
-    "transparencyOption": "none"
+    "transparencyOption": "none",
     "spellCheckLanguages": [
         "en-US",
         "en",
