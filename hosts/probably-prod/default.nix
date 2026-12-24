@@ -1,6 +1,9 @@
 {config, ...}: {
   flake.modules.nixos.probably-prod = {
     imports = with config.flake.modules.nixos; [
+      # TEST
+      theming
+
       # modules/desktop/
       display-managers'noctalia-greeter
       window-managers'niri
