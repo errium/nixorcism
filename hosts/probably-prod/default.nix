@@ -33,6 +33,7 @@
       # modules/system/
       system'bluetooth
       system'hardening
+      system'virtualisation
     ];
   };
 }
