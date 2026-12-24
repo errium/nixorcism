@@ -20,6 +20,8 @@
         nerd-fonts.symbols-only
       ];
 
+      fonts.enableDefaultPackages = true;
+
       # Sound
       services.pipewire = {
         enable = true;
@@ -43,7 +45,6 @@
 
       # Misc
       environment.variables.NIXOS_OZONE_WL = "1";
-      fonts.enableDefaultPackages = true;
       services.gvfs.enable = true;
     };
   };
