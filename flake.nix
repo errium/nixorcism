@@ -56,5 +56,11 @@
 
     # System
     preservation.url = "github:nix-community/preservation";
+
+    # Theming
+    matugen = {
+      url = "github:InioX/Matugen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 }
