@@ -22,4 +22,9 @@
       };
     };
   };
+
+  flake.modules.nixos.theming = {config, ...}: {
+    hm.xdg.configFile."foot/matugen.ini".source = "${config.programs.matugen.theme.files}/.config/foot/matugen.ini";
+    hm.programs.foot.settings.main.include = "~/.config/foot/matugen.ini";
+  };
 }
