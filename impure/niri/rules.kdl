@@ -23,6 +23,7 @@ window-rule {
 window-rule {
     match app-id=r#"^helium$"#
     match app-id=r#"^spotify$"#
+    match title="on QEMU/KVM"
     default-column-width { proportion 1.0; }
 }
 
