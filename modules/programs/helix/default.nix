@@ -61,4 +61,9 @@
     # I want helix to be available system-wide.
     environment.systemPackages = with pkgs; [helix];
   };
+
+  flake.modules.nixos.theming = {config, ...}: {
+    hm.xdg.configFile."helix/themes/matugen.ini".source = "${config.programs.matugen.theme.files}/.config/helix/themes/matugen.ini";
+    hm.programs.helix.settings.theme = "matugen";
+  };
 }
