@@ -6,9 +6,16 @@
   }: let
     inherit (lib) attrValues catAttrs mapAttrs unique;
 
-    active = fontSets.iosevka-slab;
+    active = fontSets.adwaita;
 
     fontSets = {
+      adwaita = {
+        sansSerif = font "Adwaita Sans" pkgs.adwaita-fonts;
+        serif = font "Adwaita Sans" pkgs.adwaita-fonts;
+        monospace = font "AdwaitaMono Nerd Font" pkgs.nerd-fonts.adwaita-mono;
+        emoji = notoEmoji;
+      };
+
       ibm = {
         sansSerif = font "IBM Plex Sans" pkgs.ibm-plex;
         serif = font "IBM Plex Serif" pkgs.ibm-plex;
@@ -34,13 +41,6 @@
         sansSerif = font "Inter" pkgs.inter;
         serif = font "Inter" pkgs.inter;
         monospace = font "JetBrainsMono Nerd Font" pkgs.nerd-fonts.jetbrains-mono;
-        emoji = notoEmoji;
-      };
-
-      roboto = {
-        sansSerif = font "Roboto" pkgs.roboto;
-        serif = font "Roboto Serif" pkgs.roboto-serif;
-        monospace = font "RobotoMono Nerd Font" pkgs.nerd-fonts.roboto-mono;
         emoji = notoEmoji;
       };
 

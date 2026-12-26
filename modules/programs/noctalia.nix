@@ -5,6 +5,9 @@
       systemd.enable = true;
     };
 
+    # Needed for the battery widget to work.
+    services.upower.enable = true;
+
     nixorcism.preserve.user.directories = [
       ".cache/noctalia"
       ".config/noctalia"

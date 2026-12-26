@@ -2,7 +2,7 @@
   flake.modules.nixos.probably-prod = {
     imports = with config.flake.modules.nixos; [
       # modules/desktop/
-      display-managers'noctalia-greeter
+      display-managers'gdm
       window-managers'niri
 
       # modules/programs/
@@ -13,11 +13,12 @@
       programs'git
       programs'helium
       programs'helix
+      programs'keepassxc
       programs'nautilus
       programs'nix-utils
       programs'opencode
       programs'shell-utils
-      programs'spicetify
+      programs'spotify
       programs'starship
       programs'vesktop
 

@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.theming = {pkgs, ...}: {
     hm.gtk = {
+      enable = true;
       iconTheme.name = "Adwaita";
       iconTheme.package = pkgs.adwaita-icon-theme;
     };

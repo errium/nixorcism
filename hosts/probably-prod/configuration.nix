@@ -13,7 +13,7 @@
       niri.extraConfig = ''
         output "BOE 0x0B38 0x00000003" {
             mode      "2560x1600@165.002"
-            scale     1.1
+            scale     1.10
             transform "normal"
         }
       '';

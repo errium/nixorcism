@@ -63,7 +63,7 @@
   };
 
   flake.modules.nixos.theming = {config, ...}: {
-    hm.xdg.configFile."helix/themes/matugen.ini".source = "${config.programs.matugen.theme.files}/.config/helix/themes/matugen.ini";
+    hm.xdg.configFile."helix/themes/matugen.toml".source = "${config.programs.matugen.theme.files}/.config/helix/themes/matugen.toml";
     hm.programs.helix.settings.theme = "matugen";
   };
 }

@@ -26,18 +26,18 @@ layout {
     // Appearance
 	border {
 		on
-        width 2
+        width 3
     }
     
 	tab-indicator {
         on
         place-within-column
-        corner-radius     2
-        gap               4
-        gaps-between-tabs 4
+        corner-radius     6
+        gap               6
+        gaps-between-tabs 6
         length            total-proportion=1.0
         position          "top"
-        width             12
+        width             14
     }
 
     shadow {
@@ -57,7 +57,7 @@ layout {
 }
 
 window-rule {
-    geometry-corner-radius 2
+    geometry-corner-radius 3
     clip-to-geometry true
 }
 

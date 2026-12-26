@@ -1,7 +1,3 @@
-# Helix Theme Template using Material You with improved contrast
-
-# --- Syntax Elements ---
-
 "attribute" = "{{ colors.primary.default.hex }}"
 "type" = "{{ colors.secondary.default.hex }}"
 "type.enum.variant" = "{{ colors.secondary.default.hex }}"
